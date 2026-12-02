@@ -10,6 +10,22 @@ tablo, sekil, diyagram, ornek, ayrim veya surec sistemde de ogrenilebilir
 bicimde yer almalidir. Ancak nihai metin kaynak cumlelerin aynen aktarimi
 degil, Memurlar Akademi icin yazilmis ozgun konu anlatimi olmalidir.
 
+## Resmî mevzuat metni
+
+- Kanun, Cumhurbaşkanlığı kararnamesi, yönetmelik ve resmî yönerge için
+  yürürlükteki metni birincil kaynaktan doğrula. Bu bölüm yalnız resmî hükümlere
+  uygulanır. Telifli ders notlarında özgün anlatım kuralları geçerlidir.
+- Maddeleri konu başlıklarına ayırırken başlığı, numarayı, fıkra ve bent
+  işaretlerini, sözcükleri ve noktalama işaretlerini koru. Yetki, süre, istisna
+  ve şartları özetleme. OCR hatasını resmî nüshaya bakarak düzelt.
+- Boş mülga yer tutucularını, editoryal dipnotları ve mevzuatın sonundaki
+  değişiklik geçmişi tablolarını çıkar. Yürürlükteki bir hükümde geçen
+  “mülga” sözcüğünü ve hükmün parçası olan cetvel ve ekleri koru.
+- Kanun metninde duran bir kurum başka düzenlemeyle kaldırılmışsa maddeyi
+  koru. Güncel uygulamayı tarih ve dayanağıyla ayrı bir bilgi bloğunda ver.
+- Yayın öncesi her konuyu resmî metinle madde ve fıkra sırasına göre karşılaştır.
+  Okuyucuda ardışık madde başlıklarını, bentleri ve konunun son hükmünü kontrol et.
+
 ## Temel Ilke
 
 - Konu anlatimi ozet degildir; fakat kaynak metnin aynen aktarimi da degildir.

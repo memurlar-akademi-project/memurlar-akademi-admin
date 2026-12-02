@@ -246,3 +246,20 @@ Basarili telifli ders konu anlatimi:
 - Tablo, liste, sekil ve diyagramlari UI'da yeniden anlamli hale getirir.
 - JSON import edildiginde mevcut konu anlatimi UI'inda dogru render edilir.
 - Sonradan revize edilebilmesi icin proje icinde JSON ve QA raporu olarak saklanir.
+
+## Yeni sinav icin landing sayfasi
+
+Yeni bir sinav icin landing sayfasi da isteniyorsa konu anlatimlarini, kapsam
+kontrolunu ve sinav erisimini tamamladiktan sonra landing'i hazirla. Web
+projesindeki ortak `ExamLanding` sablonunu kullan. Sinava ozel baslik,
+gorsel, konu dagilimi, sinav formati ve resmi kaynaklari mevcut veri
+alanlarindan ver.
+
+Test sinavinin landing sayfasini `noindex` olarak hazirla. Test sinavi ekip
+erisiminde kaldigi surece ana sayfa sliderina, herkese acik sinav listesine
+ve sitemap'e ekleme. Landing'i dogrudan onizleme baglantisiyla paylas.
+Test landing'inde kayit ve satin alma cagrilarini gosterme. Mobilde
+hero'nun, konu listelerinin ve butonlarin ekran genisligine sigdigini
+kontrol et. Yayin kontrolunde atamasi olmayan kullanicinin sinavi
+secemedigini ve yetkili ekip hesabinin konu anlatimlarini acabildigini
+dogrula.

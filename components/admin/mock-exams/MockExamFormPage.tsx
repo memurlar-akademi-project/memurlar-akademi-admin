@@ -811,7 +811,7 @@ export function MockExamFormPage({
     }
   }
 
-  async function createAutoDraft() {
+  async function createAutoDraft(targetCount?: number) {
     if (!token || !form.exam_id) {
       setError("Önce bir sınav seçmelisin.");
       return;
@@ -824,8 +824,12 @@ export function MockExamFormPage({
       const response = await adminApiRequest<MockExamAutoDraftResponse>("/admin/mock-exams/auto-draft", {
         token,
         method: "POST",
-        body: { exam_id: form.exam_id },
+        body: { exam_id: form.exam_id, target_count: targetCount },
       });
+
+      if (targetCount !== undefined && response.data.summary.target_count !== targetCount) {
+        throw new Error("Otomatik taslak istenen soru sayısını desteklemiyor.");
+      }
 
       setQuestions((current) => {
         const questionMap = new Map(current.map((question) => [question.id, question]));
@@ -834,7 +838,7 @@ export function MockExamFormPage({
       });
       let fallbackDraft = localAutoDraft;
 
-      if (response.data.summary.missing_count > 0) {
+      if (targetCount === undefined && response.data.summary.missing_count > 0) {
         const missingSubjectIds = response.data.summary.sections.flatMap((section) =>
           section.subjects
             .filter((subject) => subject.selected_count < subject.target_count)
@@ -872,20 +876,16 @@ export function MockExamFormPage({
         selected_count: backendQuestionIds.length,
         missing_count: Math.max(response.data.summary.target_count - backendQuestionIds.length, 0),
       };
-      const nextQuestionIds =
-        backendSummary.missing_count > 0 && fallbackDraft.question_ids.length > backendQuestionIds.length
-          ? fallbackDraft.question_ids
-          : backendQuestionIds;
-      const nextSummary =
-        backendSummary.missing_count > 0 && fallbackDraft.question_ids.length > backendQuestionIds.length
-          ? fallbackDraft.summary
-          : backendSummary;
+      const useFallback = targetCount === undefined && backendSummary.missing_count > 0
+        && fallbackDraft.question_ids.length > backendQuestionIds.length;
+      const nextQuestionIds = useFallback ? fallbackDraft.question_ids : backendQuestionIds;
+      const nextSummary = useFallback ? fallbackDraft.summary : backendSummary;
 
       setForm((current) => ({
         ...current,
         question_ids: nextQuestionIds,
-        duration_min: String(selectedExam?.duration_min ?? current.duration_min),
-        title: current.title.trim() || `${selectedExam?.name ?? "Sınav"} Deneme 1`,
+        duration_min: targetCount === undefined ? String(selectedExam?.duration_min ?? current.duration_min) : current.duration_min,
+        title: current.title.trim() || `${selectedExam?.name ?? "Sınav"} ${targetCount === undefined ? "Deneme" : "Mini Deneme"} 1`,
       }));
       setAutoDraftSummary(nextSummary);
 
@@ -898,7 +898,7 @@ export function MockExamFormPage({
             : `${nextSummary.selected_count} soru blueprint'e göre seçildi.`,
       });
     } catch (draftError) {
-      if (localAutoDraft.question_ids.length > 0) {
+      if (targetCount === undefined && localAutoDraft.question_ids.length > 0) {
         setForm((current) => ({
           ...current,
           question_ids: localAutoDraft.question_ids,
@@ -985,7 +985,7 @@ export function MockExamFormPage({
                   <option value="draft">Taslak</option>
                   <option value="passive">Pasif</option>
                 </select>
-                <span className="block text-xs font-semibold leading-5 text-[var(--color-admin-muted)]">Kısa bir canlı sınav kaynağı hazırlıyorsan “Taslak” seçebilirsin; 100 soru zorunluluğu yalnızca aktif PAEM denemeleri içindir.</span>
+                <span className="block text-xs font-semibold leading-5 text-[var(--color-admin-muted)]">Canlı sınav için soru seti hazırlıyorsan “Taslak” seçebilirsin.</span>
               </label>
             </div>
 
@@ -1041,15 +1041,27 @@ export function MockExamFormPage({
                     Sınavdaki soru dağılımına göre onaylı deneme sorularını, eksik kalırsa normal soruları seçer.
                   </p>
                 </div>
-                <button
-                  className="admin-button admin-button-primary h-10 px-3 py-2 text-xs"
-                  disabled={!form.exam_id || autoDrafting}
-                  onClick={() => void createAutoDraft()}
-                  type="button"
-                >
-                  {autoDrafting ? <Loader2 className="animate-spin" size={15} /> : <Wand2 size={15} />}
-                  Taslak oluştur
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    className="admin-button admin-button-primary h-10 px-3 py-2 text-xs"
+                    disabled={!form.exam_id || autoDrafting}
+                    onClick={() => void createAutoDraft()}
+                    type="button"
+                  >
+                    {autoDrafting ? <Loader2 className="animate-spin" size={15} /> : <Wand2 size={15} />}
+                    Taslak oluştur
+                  </button>
+                  {!isAnayasaLiveSource ? (
+                    <button
+                      className="admin-button h-10 px-3 py-2 text-xs"
+                      disabled={!form.exam_id || autoDrafting}
+                      onClick={() => void createAutoDraft(50)}
+                      type="button"
+                    >
+                      50 soruluk taslak oluştur
+                    </button>
+                  ) : null}
+                </div>
               </div>
 
               {autoDraftSummary ? (
@@ -1103,7 +1115,7 @@ export function MockExamFormPage({
                   </p>
                 </div>
                 <div className="rounded-full border border-[var(--color-admin-line)] bg-[var(--color-admin-panel-soft)] px-3 py-1.5 text-xs font-black text-[var(--color-admin-ink)]">
-                  {form.question_ids.length}/{expectedMockQuestionCount} soru
+                  {form.question_ids.length}{isAnayasaLiveSource ? `/${expectedMockQuestionCount}` : ""} soru
                 </div>
               </div>
 
@@ -1336,7 +1348,7 @@ export function MockExamFormPage({
             <div className="mt-4 rounded-[18px] border border-[var(--color-admin-line)] bg-[var(--color-admin-panel-soft)] px-4 py-3 text-sm text-[var(--color-admin-muted)]">
               {examsLoading || questionsLoading
                 ? "Sınav ve soru havuzu yükleniyor..."
-                : isAnayasaLiveSource ? "Bu kaynak deneme taslak kalır. Son soru listesi 40 soruya tamamlanınca canlı etkinlikten dondurulur ve ekip onayıyla katılıma açılır." : `Aktif bir deneme tam ${expectedMockQuestionCount} sorudan oluşur. Bu sayının altı veya üstü kayıtlar draft/pasif kalmalıdır.`}
+                : isAnayasaLiveSource ? "Bu kaynak deneme taslak kalır. Son soru listesi 40 soruya tamamlanınca canlı etkinlikten dondurulur ve ekip onayıyla katılıma açılır." : "Denemenin soru sayısı seçtiğin sorulara göre belirlenir."}
             </div>
           </div>
         </AdminTableCard>

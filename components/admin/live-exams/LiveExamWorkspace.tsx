@@ -99,7 +99,14 @@ export function LiveExamWorkspace({ initialSelectedId = null }: { initialSelecte
       const waitingRoomOpensAt = form.start_mode === "manual"
         ? new Date(now.getTime() - 1_000)
         : new Date(Math.max(registrationOpensAt.getTime(), start.getTime() - 30 * 60_000));
-      const lateEntryMs = Math.min(15 * 60_000, Math.max(30_000, Math.floor(durationMs / 2)));
+      const defaultLateEntryMs = Math.min(15 * 60_000, Math.max(30_000, Math.floor(durationMs / 2)));
+      const existingEvent = isEditMode ? detail?.event : null;
+      const existingLateEntryMs = existingEvent
+        ? Date.parse(existingEvent.late_entry_ends_at) - Date.parse(existingEvent.starts_at)
+        : defaultLateEntryMs;
+      const entryClosesAtExamEnd = existingEvent
+        && Date.parse(existingEvent.ends_at) - Date.parse(existingEvent.late_entry_ends_at) <= 1_000;
+      const lateEntryMs = entryClosesAtExamEnd ? durationMs - 1_000 : Math.min(existingLateEntryMs, durationMs - 1_000);
       const endpoint = isEditMode ? `/admin/live-exams/${selectedId}` : "/admin/live-exams";
       const response = await adminApiRequest<{ event: AdminLiveExamEvent }>(endpoint, {
         token, method: isEditMode ? "PUT" : "POST", body: {
